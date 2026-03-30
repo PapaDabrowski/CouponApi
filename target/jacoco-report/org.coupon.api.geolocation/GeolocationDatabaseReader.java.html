@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pl"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GeolocationDatabaseReader.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Coupons</a> &gt; <a href="index.source.html" class="el_package">org.coupon.api.geolocation</a> &gt; <span class="el_source">GeolocationDatabaseReader.java</span></div><h1>GeolocationDatabaseReader.java</h1><pre class="source lang-java linenums">package org.coupon.api.geolocation;
+
+import com.maxmind.geoip2.DatabaseReader;
+import jakarta.annotation.PostConstruct;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.ws.rs.Produces;
+
+import java.io.File;
+import java.io.IOException;
+
+@ApplicationScoped
+<span class="nc" id="L12">public class GeolocationDatabaseReader {</span>
+
+    private DatabaseReader reader;
+
+    @PostConstruct
+    public void init() {
+        try {
+<span class="nc" id="L19">            File database = new File(&quot;src/main/resources/GeoLite2-Country.mmdb&quot;);</span>
+<span class="nc" id="L20">            this.reader = new DatabaseReader.Builder(database).build();</span>
+<span class="nc" id="L21">        } catch (IOException e) {</span>
+<span class="nc" id="L22">            throw new RuntimeException(&quot;Unable to start GeolocationService&quot;, e);</span>
+<span class="nc" id="L23">        }</span>
+<span class="nc" id="L24">    }</span>
+
+    @Produces
+    @ApplicationScoped
+    public DatabaseReader getReader() {
+<span class="nc" id="L29">        return this.reader;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

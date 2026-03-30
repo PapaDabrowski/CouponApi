@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pl"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SyncScheduler.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Coupons</a> &gt; <a href="index.source.html" class="el_package">org.coupon.api.scheduler</a> &gt; <span class="el_source">SyncScheduler.java</span></div><h1>SyncScheduler.java</h1><pre class="source lang-java linenums">package org.coupon.api.scheduler;
+
+import io.quarkus.scheduler.Scheduled;
+import io.vertx.core.impl.logging.Logger;
+import io.vertx.core.impl.logging.LoggerFactory;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
+import org.coupon.api.entities.ClientEntity;
+import org.coupon.api.entities.CouponEntity;
+import org.coupon.api.entities.CouponUsageEntity;
+import org.coupon.api.services.RedisService;
+
+import java.util.List;
+import java.util.Set;
+
+@ApplicationScoped
+<span class="nc" id="L18">public class SyncScheduler {</span>
+
+    @Inject
+    RedisService redisService;
+
+<span class="nc" id="L23"></span>
+
+    @Scheduled(every = &quot;3m&quot;, identity = &quot;coupon-sync-job&quot;)
+    @Transactional
+    public void execute() {
+<span class="nc" id="L28">        Set&lt;String&gt; pendingUsers = redisService.getAndClearPendingSyncUsers();</span>
+<span class="nc bnc" id="L29" title="All 2 branches missed.">        if (!pendingUsers.isEmpty()) {</span>
+<span class="nc bnc" id="L30" title="All 2 branches missed.">            for (String userId : pendingUsers) {</span>
+<span class="nc" id="L31">                syncUser(userId);</span>
+<span class="nc" id="L32">            }</span>
+<span class="nc" id="L33">            redisService.clearUserSyncWorker();</span>
+        }
+
+<span class="nc" id="L36">        Set&lt;String&gt; pendingCoupons = redisService.getAndClearPendingSyncCoupons();</span>
+<span class="nc bnc" id="L37" title="All 2 branches missed.">        if (!pendingCoupons.isEmpty()) {</span>
+<span class="nc" id="L38">            List&lt;CouponEntity&gt; couponsToUpdate = CouponEntity.find(&quot;couponId IN ?1&quot;, pendingCoupons).list();</span>
+
+<span class="nc bnc" id="L40" title="All 2 branches missed.">            for (CouponEntity coupon : couponsToUpdate) {</span>
+<span class="nc" id="L41">                Long usage = redisService.getUsage(coupon.couponId);</span>
+<span class="nc bnc" id="L42" title="All 2 branches missed.">                if (usage != null) {</span>
+<span class="nc" id="L43">                    coupon.currentUsage = usage;</span>
+                }
+<span class="nc" id="L45">            }</span>
+        }
+<span class="nc" id="L47">        redisService.clearCouponSyncWorker();</span>
+<span class="nc" id="L48">    }</span>
+
+    private void syncUser(String userId) {
+<span class="nc" id="L51">        ClientEntity client = ClientEntity.find(&quot;userId&quot;, userId).firstResult();</span>
+<span class="nc bnc" id="L52" title="All 2 branches missed.">        if (client == null) return;</span>
+
+<span class="nc" id="L54">        Set&lt;String&gt; redisCoupons = redisService.getUserCouponsFromCache(userId);</span>
+<span class="nc bnc" id="L55" title="All 2 branches missed.">        if (redisCoupons.isEmpty()) return;</span>
+
+<span class="nc" id="L57">        List&lt;CouponEntity&gt; couponsInDb = CouponEntity.find(&quot;couponId IN ?1&quot;, redisCoupons).list();</span>
+
+<span class="nc bnc" id="L59" title="All 2 branches missed.">        for (CouponEntity coupon : couponsInDb) {</span>
+<span class="nc bnc" id="L60" title="All 2 branches missed.">            boolean alreadyExists = CouponUsageEntity.count(&quot;client = ?1 and coupon = ?2&quot;, client, coupon) &gt; 0;</span>
+
+<span class="nc bnc" id="L62" title="All 2 branches missed.">            if (!alreadyExists) {</span>
+<span class="nc" id="L63">                CouponUsageEntity usage = new CouponUsageEntity();</span>
+<span class="nc" id="L64">                usage.client = client;</span>
+<span class="nc" id="L65">                usage.coupon = coupon;</span>
+<span class="nc" id="L66">                usage.persist();</span>
+            }
+<span class="nc" id="L68">        }</span>
+<span class="nc" id="L69">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

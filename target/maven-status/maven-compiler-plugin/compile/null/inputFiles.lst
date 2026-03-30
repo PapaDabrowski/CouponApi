@@ -1,0 +1,14 @@
+C:\Users\piotd\IdeaProjects\Coupons\src\main\java\org\coupon\api\controllers\ClientController.java
+C:\Users\piotd\IdeaProjects\Coupons\src\main\java\org\coupon\api\controllers\CouponController.java
+C:\Users\piotd\IdeaProjects\Coupons\src\main\java\org\coupon\api\dto\Client.java
+C:\Users\piotd\IdeaProjects\Coupons\src\main\java\org\coupon\api\dto\Coupon.java
+C:\Users\piotd\IdeaProjects\Coupons\src\main\java\org\coupon\api\entities\ClientEntity.java
+C:\Users\piotd\IdeaProjects\Coupons\src\main\java\org\coupon\api\entities\CouponEntity.java
+C:\Users\piotd\IdeaProjects\Coupons\src\main\java\org\coupon\api\entities\CouponUsageEntity.java
+C:\Users\piotd\IdeaProjects\Coupons\src\main\java\org\coupon\api\geolocation\GeolocationDatabaseReader.java
+C:\Users\piotd\IdeaProjects\Coupons\src\main\java\org\coupon\api\geolocation\GeolocationService.java
+C:\Users\piotd\IdeaProjects\Coupons\src\main\java\org\coupon\api\Main.java
+C:\Users\piotd\IdeaProjects\Coupons\src\main\java\org\coupon\api\scheduler\SyncScheduler.java
+C:\Users\piotd\IdeaProjects\Coupons\src\main\java\org\coupon\api\services\ClientService.java
+C:\Users\piotd\IdeaProjects\Coupons\src\main\java\org\coupon\api\services\CouponService.java
+C:\Users\piotd\IdeaProjects\Coupons\src\main\java\org\coupon\api\services\RedisService.java

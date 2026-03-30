@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pl"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CouponController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Coupons</a> &gt; <a href="index.source.html" class="el_package">org.coupon.api.controllers</a> &gt; <span class="el_source">CouponController.java</span></div><h1>CouponController.java</h1><pre class="source lang-java linenums">package org.coupon.api.controllers;
+
+import jakarta.inject.Inject;
+import jakarta.validation.Valid;
+import jakarta.ws.rs.*;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
+import org.coupon.api.dto.Coupon;
+import org.coupon.api.services.CouponService;
+
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+
+@Path(&quot;v1/coupon&quot;)
+<span class="nc" id="L15">public class CouponController {</span>
+
+<span class="nc" id="L17">    private DateTimeFormatter dtf = DateTimeFormatter.ofPattern(&quot;yyyy-MM-dd HH:mm:ss&quot;);</span>
+
+    @Inject
+    private CouponService couponService;
+
+    @GET
+    @Path(&quot;/{couponId}&quot;)
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response getCoupon(
+            @Valid @PathParam(&quot;couponId&quot;) String couponId
+    ) {
+<span class="nc" id="L28">        Coupon coupon = couponService.getCoupon(couponId.toLowerCase());</span>
+<span class="nc bnc" id="L29" title="All 2 branches missed.">        if (coupon == null) {</span>
+<span class="nc" id="L30">            return Response</span>
+<span class="nc" id="L31">                    .status(Response.Status.NOT_FOUND)</span>
+<span class="nc" id="L32">                    .entity(&quot;Coupon not found&quot;)</span>
+<span class="nc" id="L33">                    .build();</span>
+        }
+
+<span class="nc" id="L36">        return Response.ok().entity(coupon).build();</span>
+    }
+
+    @POST
+    @Consumes(MediaType.APPLICATION_JSON)
+    public Response registerCoupon(
+            @Valid Coupon coupon
+    ) {
+<span class="nc" id="L44">        LocalDateTime now = LocalDateTime.now();</span>
+<span class="nc" id="L45">        String id = couponService.registerCoupon(</span>
+                new Coupon
+                        (
+<span class="nc" id="L48">                                coupon.couponId().toLowerCase(),</span>
+<span class="nc" id="L49">                                dtf.format(now),</span>
+<span class="nc" id="L50">                                coupon.usageLimit(),</span>
+<span class="nc" id="L51">                                0L,</span>
+<span class="nc" id="L52">                                coupon.country()</span>
+                        )
+        );
+
+<span class="nc bnc" id="L56" title="All 2 branches missed.">        if (id == null) {</span>
+<span class="nc" id="L57">            return Response</span>
+<span class="nc" id="L58">                    .status(Response.Status.CONFLICT)</span>
+<span class="nc" id="L59">                    .entity(&quot;Coupon already exists&quot;)</span>
+<span class="nc" id="L60">                    .build();</span>
+        }
+
+<span class="nc" id="L63">        return Response.ok().build();</span>
+    }
+
+    @POST
+    @Path(&quot;/{couponId}/redeem&quot;)
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response redeemCoupon(
+            @Valid @PathParam(&quot;couponId&quot;) String couponId
+    ) {
+<span class="nc" id="L72">        return this.redeemCoupon(null, couponId.toLowerCase());</span>
+    }
+
+    @POST
+    @Path(&quot;/{couponId}/redeem/{clientId}&quot;)
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response redeemCouponWithClientId(
+            @Valid @PathParam(&quot;couponId&quot;) String couponId,
+            @Valid @PathParam(&quot;clientId&quot;) String clientId
+    ) {
+<span class="nc" id="L82">        return this.redeemCoupon(clientId, couponId.toLowerCase());</span>
+    }
+
+    private Response redeemCoupon(String clientId, String couponId) {
+<span class="nc" id="L86">        Coupon coupon = couponService.getCoupon(couponId);</span>
+<span class="nc bnc" id="L87" title="All 2 branches missed.">        if (coupon == null) {</span>
+<span class="nc" id="L88">            return Response</span>
+<span class="nc" id="L89">                    .status(Response.Status.NOT_FOUND)</span>
+<span class="nc" id="L90">                    .entity(&quot;Coupon not found&quot;)</span>
+<span class="nc" id="L91">                    .build();</span>
+        }
+
+<span class="nc bnc" id="L94" title="All 2 branches missed.">        if (!couponService.isLocationCompliant(coupon, &quot;212.77.100.101&quot;)</span>
+        ) {
+<span class="nc" id="L96">            return Response.</span>
+<span class="nc" id="L97">                    status(Response.Status.CONFLICT)</span>
+<span class="nc" id="L98">                    .entity(&quot;Coupon is not available in your country&quot;)</span>
+<span class="nc" id="L99">                    .build();</span>
+        }
+
+<span class="nc bnc" id="L102" title="All 2 branches missed.">        if (clientId != null) {</span>
+<span class="nc bnc" id="L103" title="All 2 branches missed.">            if (couponService.isCouponUsedByUser(clientId, couponId)) {</span>
+<span class="nc" id="L104">                return Response</span>
+<span class="nc" id="L105">                        .status(Response.Status.CONFLICT)</span>
+<span class="nc" id="L106">                        .entity(&quot;Client has used coupon already&quot;)</span>
+<span class="nc" id="L107">                        .build();</span>
+            }
+        }
+
+<span class="nc bnc" id="L111" title="All 2 branches missed.">        if (couponService.redeemCoupon(clientId, coupon) == null) {</span>
+<span class="nc" id="L112">            return Response</span>
+<span class="nc" id="L113">                    .status(Response.Status.CONFLICT)</span>
+<span class="nc" id="L114">                    .entity(&quot;Coupon code is expired&quot;)</span>
+<span class="nc" id="L115">                    .build();</span>
+        }
+
+<span class="nc" id="L118">        return Response.ok().build();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

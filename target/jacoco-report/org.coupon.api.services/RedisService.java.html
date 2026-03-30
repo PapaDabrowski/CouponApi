@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pl"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RedisService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Coupons</a> &gt; <a href="index.source.html" class="el_package">org.coupon.api.services</a> &gt; <span class="el_source">RedisService.java</span></div><h1>RedisService.java</h1><pre class="source lang-java linenums">package org.coupon.api.services;
+
+import io.quarkus.redis.datasource.RedisDataSource;
+import io.quarkus.redis.datasource.keys.KeyCommands;
+import io.quarkus.redis.datasource.set.SetCommands;
+import io.quarkus.redis.datasource.value.ValueCommands;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
+import org.coupon.api.dto.Coupon;
+
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Set;
+
+@ApplicationScoped
+public class RedisService {
+
+    private static final String COUPON_PREFIX = &quot;coupon:data:&quot;;
+    private static final String COUPON_COUNTER_PREFIX = &quot;coupon:usage:&quot;;
+    private static final String USER_USED_COUPONS = &quot;user:used_coupons:&quot;;
+
+    private static final String PENDING_USER_USED_COUPONS = &quot;user:pending:used_coupons:&quot;;
+    private static final String PENDING_COUPONS = &quot;coupon:pending:&quot;;
+
+    private static final String PENDING_USER_SYNC_WORKER = &quot;user:pending:sync:worker&quot;;
+    private static final String PENDING_COUPON_SYNC_WORKER = &quot;coupon:pending:sync:worker&quot;;
+
+
+    private final ValueCommands&lt;String, Coupon&gt; couponCache;
+    private final ValueCommands&lt;String, Long&gt; counterCache;
+    private final SetCommands&lt;String, String&gt; setCache;
+    private final KeyCommands&lt;String&gt; keyCommands;
+
+    @Inject
+<span class="nc" id="L35">    public RedisService(RedisDataSource redisDataSource) {</span>
+<span class="nc" id="L36">        this.counterCache = redisDataSource.value(Long.class);</span>
+<span class="nc" id="L37">        this.couponCache = redisDataSource.value(Coupon.class);</span>
+<span class="nc" id="L38">        this.setCache = redisDataSource.set(String.class);</span>
+<span class="nc" id="L39">        this.keyCommands = redisDataSource.key();</span>
+<span class="nc" id="L40">    }</span>
+
+    public Coupon getCoupon(String couponId) {
+<span class="nc bnc" id="L43" title="All 2 branches missed.">        if (couponId != null)</span>
+<span class="nc" id="L44">            return couponCache.get(COUPON_PREFIX + couponId);</span>
+<span class="nc" id="L45">        return null;</span>
+    }
+
+    public void saveCouponToCache(Coupon coupon) {
+<span class="nc" id="L49">        couponCache.setex(COUPON_PREFIX + coupon.couponId(), 60, coupon);</span>
+<span class="nc" id="L50">    }</span>
+
+    public void saveCouponUsedByUserToCache(String clientId, String couponId) {
+<span class="nc" id="L53">        setCache.sadd(USER_USED_COUPONS + clientId, couponId);</span>
+<span class="nc" id="L54">        setCache.sadd(PENDING_USER_USED_COUPONS + clientId, couponId);</span>
+<span class="nc" id="L55">    }</span>
+
+    public Set&lt;String&gt; getAndClearPendingSyncUsers() {
+<span class="nc bnc" id="L58" title="All 2 branches missed.">        if (!setCache.smembers(PENDING_USER_SYNC_WORKER).isEmpty()) {</span>
+<span class="nc" id="L59">            return setCache.smembers(PENDING_USER_SYNC_WORKER);</span>
+        }
+
+        try {
+<span class="nc bnc" id="L63" title="All 2 branches missed.">            if (keyCommands.exists(PENDING_USER_USED_COUPONS)) {</span>
+<span class="nc" id="L64">                keyCommands.rename(PENDING_USER_USED_COUPONS, PENDING_USER_SYNC_WORKER);</span>
+<span class="nc" id="L65">                return setCache.smembers(PENDING_USER_SYNC_WORKER);</span>
+            }
+<span class="nc" id="L67">        } catch (Exception e) {</span>
+<span class="nc" id="L68">            return Collections.emptySet();</span>
+<span class="nc" id="L69">        }</span>
+
+<span class="nc" id="L71">        return Collections.emptySet();</span>
+    }
+
+    public void clearUserSyncWorker() {
+<span class="nc" id="L75">        keyCommands.del(PENDING_USER_SYNC_WORKER);</span>
+<span class="nc" id="L76">    }</span>
+
+    public Set&lt;String&gt; getAndClearPendingSyncCoupons() {
+<span class="nc bnc" id="L79" title="All 2 branches missed.">        if (!setCache.smembers(PENDING_COUPON_SYNC_WORKER).isEmpty()) {</span>
+<span class="nc" id="L80">            return setCache.smembers(PENDING_COUPON_SYNC_WORKER);</span>
+        }
+
+        try {
+<span class="nc bnc" id="L84" title="All 2 branches missed.">            if (keyCommands.exists(PENDING_COUPONS)) {</span>
+<span class="nc" id="L85">                keyCommands.rename(PENDING_COUPONS, PENDING_COUPON_SYNC_WORKER);</span>
+<span class="nc" id="L86">                return setCache.smembers(PENDING_COUPON_SYNC_WORKER);</span>
+            }
+<span class="nc" id="L88">        } catch (Exception e) {</span>
+<span class="nc" id="L89">            return Collections.emptySet();</span>
+<span class="nc" id="L90">        }</span>
+<span class="nc" id="L91">        return Collections.emptySet();</span>
+    }
+
+    public void clearCouponSyncWorker() {
+<span class="nc" id="L95">        keyCommands.del(PENDING_COUPON_SYNC_WORKER);</span>
+<span class="nc" id="L96">    }</span>
+
+    public long redeemCupon(Coupon coupon) {
+<span class="nc" id="L99">        setCache.sadd(PENDING_COUPONS, coupon.couponId());</span>
+<span class="nc" id="L100">        Long usage = getUsage(coupon.couponId());</span>
+<span class="nc bnc" id="L101" title="All 2 branches missed.">        if (usage == null) usage = coupon.currentUsage();</span>
+<span class="nc bnc" id="L102" title="All 2 branches missed.">        if (usage &lt; coupon.usageLimit()) {</span>
+<span class="nc" id="L103">            return counterCache.incr(COUPON_COUNTER_PREFIX + coupon.couponId());</span>
+        }
+
+<span class="nc" id="L106">        return coupon.usageLimit() + 1;</span>
+    }
+
+    public boolean isCouponUsedByUser(String clientId, String couponId) {
+<span class="nc" id="L110">        return setCache.sismember(USER_USED_COUPONS + clientId, couponId);</span>
+    }
+
+    public Long getUsage(String couponId) {
+<span class="nc" id="L114">        return counterCache.get(COUPON_COUNTER_PREFIX + couponId.toLowerCase());</span>
+    }
+
+    public Set&lt;String&gt; getUserCouponsFromCache(String clientId) {
+<span class="nc" id="L118">        Set&lt;String&gt; coupons = setCache.smembers(USER_USED_COUPONS + clientId);</span>
+<span class="nc bnc" id="L119" title="All 2 branches missed.">        return coupons != null ? coupons : new HashSet&lt;&gt;();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

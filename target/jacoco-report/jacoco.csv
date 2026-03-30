@@ -1,0 +1,15 @@
+GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED,COMPLEXITY_MISSED,COMPLEXITY_COVERED,METHOD_MISSED,METHOD_COVERED
+Coupons,org.coupon.api,Main,4,0,0,0,2,0,2,0,2,0
+Coupons,org.coupon.api.scheduler,SyncScheduler,152,0,20,0,32,0,14,0,4,0
+Coupons,org.coupon.api.entities,CouponEntity,3,0,0,0,1,0,1,0,1,0
+Coupons,org.coupon.api.entities,ClientEntity,3,0,0,0,1,0,1,0,1,0
+Coupons,org.coupon.api.entities,CouponUsageEntity,0,3,0,0,0,1,0,1,0,1
+Coupons,org.coupon.api.services,CouponService,174,0,22,0,42,0,17,0,6,0
+Coupons,org.coupon.api.services,RedisService,224,0,16,0,46,0,20,0,12,0
+Coupons,org.coupon.api.services,ClientService,51,0,6,0,14,0,6,0,3,0
+Coupons,org.coupon.api.geolocation,GeolocationDatabaseReader,27,0,0,0,8,0,3,0,3,0
+Coupons,org.coupon.api.geolocation,GeolocationService,28,0,2,0,8,0,3,0,2,0
+Coupons,org.coupon.api.controllers,CouponController,126,0,14,0,47,0,13,0,6,0
+Coupons,org.coupon.api.controllers,ClientController,47,0,6,0,20,0,6,0,3,0
+Coupons,org.coupon.api.dto,Client,12,0,0,0,1,0,1,0,1,0
+Coupons,org.coupon.api.dto,Coupon,18,0,0,0,1,0,1,0,1,0

@@ -1,0 +1,12 @@
+org\coupon\api\controllers\ClientController.class
+org\coupon\api\entities\CouponEntity.class
+org\coupon\api\entities\CouponUsageEntity.class
+org\coupon\api\geolocation\GeolocationDatabaseReader.class
+org\coupon\api\dto\Client.class
+org\coupon\api\controllers\CouponController.class
+org\coupon\api\scheduler\SyncScheduler.class
+org\coupon\api\services\RedisService.class
+org\coupon\api\Main.class
+org\coupon\api\services\CouponService.class
+org\coupon\api\geolocation\GeolocationService.class
+org\coupon\api\services\ClientService.class
